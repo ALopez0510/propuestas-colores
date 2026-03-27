@@ -14,69 +14,69 @@ import {
 // ── Full career catalog ───────────────────────────────────────────────────────
 const CAREERS = [
     // Tecnología
-    { id: 'cloud', label: 'Cloud & DevOps', icon: Cloud, color: '#00E5FF', cat: 'Tecnología', affinity: [2, 1, 2] },
-    { id: 'software', label: 'Desarrollo de Software', icon: Code2, color: '#00E5FF', cat: 'Tecnología', affinity: [2, 0, 2] },
-    { id: 'data', label: 'Data Analytics', icon: BarChart2, color: '#A78BFA', cat: 'Tecnología', affinity: [2, 1, 2] },
-    { id: 'ai', label: 'Inteligencia Artificial', icon: Brain, color: '#34D399', cat: 'Tecnología', affinity: [2, 0, 2] },
-    { id: 'cybersec', label: 'Ciberseguridad', icon: ShieldCheck, color: '#00E5FF', cat: 'Tecnología', affinity: [2, 1, 1] },
-    { id: 'databases', label: 'Bases de Datos', icon: Database, color: '#A78BFA', cat: 'Tecnología', affinity: [2, 0, 1] },
-    { id: 'iot', label: 'IoT & Redes', icon: Wifi, color: '#34D399', cat: 'Tecnología', affinity: [2, 0, 2] },
-    { id: 'research', label: 'Investigación & I+D', icon: FlaskConical, color: '#34D399', cat: 'Tecnología', affinity: [1, 1, 2] },
+    { id: 'cloud', label: 'Cloud & DevOps', icon: Cloud, color: 'var(--accent)', cat: 'Tecnología', affinity: [2, 1, 2] },
+    { id: 'software', label: 'Desarrollo de Software', icon: Code2, color: 'var(--accent)', cat: 'Tecnología', affinity: [2, 0, 2] },
+    { id: 'data', label: 'Data Analytics', icon: BarChart2, color: 'var(--accent)', cat: 'Tecnología', affinity: [2, 1, 2] },
+    { id: 'ai', label: 'Inteligencia Artificial', icon: Brain, color: 'var(--primary)', cat: 'Tecnología', affinity: [2, 0, 2] },
+    { id: 'cybersec', label: 'Ciberseguridad', icon: ShieldCheck, color: 'var(--accent)', cat: 'Tecnología', affinity: [2, 1, 1] },
+    { id: 'databases', label: 'Bases de Datos', icon: Database, color: 'var(--accent)', cat: 'Tecnología', affinity: [2, 0, 1] },
+    { id: 'iot', label: 'IoT & Redes', icon: Wifi, color: 'var(--primary)', cat: 'Tecnología', affinity: [2, 0, 2] },
+    { id: 'research', label: 'Investigación & I+D', icon: FlaskConical, color: 'var(--primary)', cat: 'Tecnología', affinity: [1, 1, 2] },
     // Negocios
-    { id: 'product', label: 'Product Management', icon: Lightbulb, color: '#FFA726', cat: 'Negocios', affinity: [1, 2, 2] },
-    { id: 'biz', label: 'Consultoría de Negocios', icon: Handshake, color: '#FF4500', cat: 'Negocios', affinity: [0, 2, 1] },
-    { id: 'finance', label: 'Finanzas Corporativas', icon: DollarSign, color: '#FFA726', cat: 'Negocios', affinity: [2, 1, 0] },
-    { id: 'marketing', label: 'Growth & Marketing', icon: Megaphone, color: '#FF4500', cat: 'Negocios', affinity: [1, 2, 1] },
-    { id: 'intl', label: 'Negocios Internacionales', icon: Globe, color: '#A78BFA', cat: 'Negocios', affinity: [0, 2, 0] },
-    { id: 'hr', label: 'Recursos Humanos', icon: Users, color: '#FF4500', cat: 'Negocios', affinity: [0, 2, 1] },
-    { id: 'logistics', label: 'Logística & Supply Chain', icon: Truck, color: '#FFA726', cat: 'Negocios', affinity: [1, 1, 1] },
-    { id: 'ecommerce', label: 'E-commerce & Retail', icon: TrendingUp, color: '#FF4500', cat: 'Negocios', affinity: [1, 2, 1] },
-    { id: 'banking', label: 'Banca & Inversiones', icon: Landmark, color: '#A78BFA', cat: 'Negocios', affinity: [2, 1, 0] },
-    { id: 'startup', label: 'Emprendimiento', icon: Zap, color: '#FFA726', cat: 'Negocios', affinity: [1, 2, 2] },
+    { id: 'product', label: 'Product Management', icon: Lightbulb, color: 'var(--gold)', cat: 'Negocios', affinity: [1, 2, 2] },
+    { id: 'biz', label: 'Consultoría de Negocios', icon: Handshake, color: 'var(--primary)', cat: 'Negocios', affinity: [0, 2, 1] },
+    { id: 'finance', label: 'Finanzas Corporativas', icon: DollarSign, color: 'var(--gold)', cat: 'Negocios', affinity: [2, 1, 0] },
+    { id: 'marketing', label: 'Growth & Marketing', icon: Megaphone, color: 'var(--primary)', cat: 'Negocios', affinity: [1, 2, 1] },
+    { id: 'intl', label: 'Negocios Internacionales', icon: Globe, color: 'var(--accent)', cat: 'Negocios', affinity: [0, 2, 0] },
+    { id: 'hr', label: 'Recursos Humanos', icon: Users, color: 'var(--primary)', cat: 'Negocios', affinity: [0, 2, 1] },
+    { id: 'logistics', label: 'Logística & Supply Chain', icon: Truck, color: 'var(--gold)', cat: 'Negocios', affinity: [1, 1, 1] },
+    { id: 'ecommerce', label: 'E-commerce & Retail', icon: TrendingUp, color: 'var(--primary)', cat: 'Negocios', affinity: [1, 2, 1] },
+    { id: 'banking', label: 'Banca & Inversiones', icon: Landmark, color: 'var(--accent)', cat: 'Negocios', affinity: [2, 1, 0] },
+    { id: 'startup', label: 'Emprendimiento', icon: Zap, color: 'var(--gold)', cat: 'Negocios', affinity: [1, 2, 2] },
     // Diseño & Creatividad
-    { id: 'ux', label: 'UX / Product Design', icon: Palette, color: '#FFA726', cat: 'Diseño', affinity: [0, 1, 2] },
-    { id: 'graphic', label: 'Diseño Gráfico', icon: PenTool, color: '#A78BFA', cat: 'Diseño', affinity: [0, 0, 2] },
-    { id: 'architecture', label: 'Arquitectura', icon: Building, color: '#FFA726', cat: 'Diseño', affinity: [1, 1, 2] },
-    { id: 'interior', label: 'Diseño de Interiores', icon: Home, color: '#FF4500', cat: 'Diseño', affinity: [0, 1, 2] },
-    { id: 'photo', label: 'Fotografía & Audiovisual', icon: Camera, color: '#A78BFA', cat: 'Diseño', affinity: [0, 0, 2] },
-    { id: 'music', label: 'Producción Musical', icon: Music, color: '#34D399', cat: 'Diseño', affinity: [0, 0, 2] },
+    { id: 'ux', label: 'UX / Product Design', icon: Palette, color: 'var(--gold)', cat: 'Diseño', affinity: [0, 1, 2] },
+    { id: 'graphic', label: 'Diseño Gráfico', icon: PenTool, color: 'var(--accent)', cat: 'Diseño', affinity: [0, 0, 2] },
+    { id: 'architecture', label: 'Arquitectura', icon: Building, color: 'var(--gold)', cat: 'Diseño', affinity: [1, 1, 2] },
+    { id: 'interior', label: 'Diseño de Interiores', icon: Home, color: 'var(--primary)', cat: 'Diseño', affinity: [0, 1, 2] },
+    { id: 'photo', label: 'Fotografía & Audiovisual', icon: Camera, color: 'var(--accent)', cat: 'Diseño', affinity: [0, 0, 2] },
+    { id: 'music', label: 'Producción Musical', icon: 'var(--primary)', icon: Music, color: 'var(--primary)', cat: 'Diseño', affinity: [0, 0, 2] },
     // Salud
-    { id: 'medicine', label: 'Medicina', icon: Stethoscope, color: '#34D399', cat: 'Salud', affinity: [2, 1, 1] },
-    { id: 'nursing', label: 'Enfermería', icon: Heart, color: '#FF4500', cat: 'Salud', affinity: [0, 2, 1] },
-    { id: 'pharmacy', label: 'Farmacia', icon: Pill, color: '#A78BFA', cat: 'Salud', affinity: [2, 1, 1] },
-    { id: 'psychology', label: 'Psicología', icon: Smile, color: '#FFA726', cat: 'Salud', affinity: [0, 2, 1] },
-    { id: 'nutrition', label: 'Nutrición & Dietética', icon: Leaf, color: '#34D399', cat: 'Salud', affinity: [1, 1, 1] },
-    { id: 'physio', label: 'Fisioterapia', icon: Activity, color: '#00E5FF', cat: 'Salud', affinity: [0, 2, 1] },
-    { id: 'optometry', label: 'Optometría', icon: Eye, color: '#A78BFA', cat: 'Salud', affinity: [2, 1, 1] },
-    { id: 'biomedical', label: 'Ingeniería Biomédica', icon: Dna, color: '#34D399', cat: 'Salud', affinity: [2, 1, 2] },
-    { id: 'publichealth', label: 'Salud Pública', icon: Heart, color: '#FF4500', cat: 'Salud', affinity: [0, 2, 1] },
+    { id: 'medicine', label: 'Medicina', icon: Stethoscope, color: 'var(--primary)', cat: 'Salud', affinity: [2, 1, 1] },
+    { id: 'nursing', label: 'Enfermería', icon: Heart, color: 'var(--primary)', cat: 'Salud', affinity: [0, 2, 1] },
+    { id: 'pharmacy', label: 'Farmacia', icon: Pill, color: 'var(--accent)', cat: 'Salud', affinity: [2, 1, 1] },
+    { id: 'psychology', label: 'Psicología', icon: Smile, color: 'var(--gold)', cat: 'Salud', affinity: [0, 2, 1] },
+    { id: 'nutrition', label: 'Nutrición & Dietética', icon: Leaf, color: 'var(--primary)', cat: 'Salud', affinity: [1, 1, 1] },
+    { id: 'physio', label: 'Fisioterapia', icon: Activity, color: 'var(--accent)', cat: 'Salud', affinity: [0, 2, 1] },
+    { id: 'optometry', label: 'Optometría', icon: Eye, color: 'var(--accent)', cat: 'Salud', affinity: [2, 1, 1] },
+    { id: 'biomedical', label: 'Ingeniería Biomédica', icon: Dna, color: 'var(--primary)', cat: 'Salud', affinity: [2, 1, 2] },
+    { id: 'publichealth', label: 'Salud Pública', icon: Heart, color: 'var(--primary)', cat: 'Salud', affinity: [0, 2, 1] },
     // Ciencias
-    { id: 'bio', label: 'Biología', icon: Microscope, color: '#34D399', cat: 'Ciencias', affinity: [2, 0, 1] },
-    { id: 'chem', label: 'Química', icon: FlaskConical, color: '#A78BFA', cat: 'Ciencias', affinity: [2, 0, 2] },
-    { id: 'physics', label: 'Física', icon: Atom, color: '#00E5FF', cat: 'Ciencias', affinity: [2, 0, 2] },
-    { id: 'env', label: 'Ciencias Ambientales', icon: Leaf, color: '#34D399', cat: 'Ciencias', affinity: [1, 1, 2] },
-    { id: 'astro', label: 'Astronomía', icon: Sparkles, color: '#A78BFA', cat: 'Ciencias', affinity: [2, 0, 2] },
+    { id: 'bio', label: 'Biología', icon: Microscope, color: 'var(--primary)', cat: 'Ciencias', affinity: [2, 0, 1] },
+    { id: 'chem', label: 'Química', icon: FlaskConical, color: 'var(--accent)', cat: 'Ciencias', affinity: [2, 0, 2] },
+    { id: 'physics', label: 'Física', icon: Atom, color: 'var(--accent)', cat: 'Ciencias', affinity: [2, 0, 2] },
+    { id: 'env', label: 'Ciencias Ambientales', icon: Leaf, color: 'var(--primary)', cat: 'Ciencias', affinity: [1, 1, 2] },
+    { id: 'astro', label: 'Astronomía', icon: Sparkles, color: 'var(--accent)', cat: 'Ciencias', affinity: [2, 0, 2] },
     // Ingeniería
-    { id: 'civil', label: 'Ingeniería Civil', icon: Building, color: '#FFA726', cat: 'Ingeniería', affinity: [2, 1, 1] },
-    { id: 'electro', label: 'Ing. Electrónica', icon: Cpu, color: '#00E5FF', cat: 'Ingeniería', affinity: [2, 0, 2] },
-    { id: 'mech', label: 'Ing. Mecánica', icon: Zap, color: '#FF4500', cat: 'Ingeniería', affinity: [2, 0, 1] },
-    { id: 'aero', label: 'Ing. Aeronáutica', icon: Plane, color: '#A78BFA', cat: 'Ingeniería', affinity: [2, 0, 2] },
-    { id: 'industrial', label: 'Ing. Industrial', icon: TrendingUp, color: '#FFA726', cat: 'Ingeniería', affinity: [2, 1, 1] },
-    { id: 'energy', label: 'Ing. de Energía', icon: Zap, color: '#34D399', cat: 'Ingeniería', affinity: [2, 0, 2] },
+    { id: 'civil', label: 'Ingeniería Civil', icon: Building, color: 'var(--gold)', cat: 'Ingeniería', affinity: [2, 1, 1] },
+    { id: 'electro', label: 'Ing. Electrónica', icon: Cpu, color: 'var(--accent)', cat: 'Ingeniería', affinity: [2, 0, 2] },
+    { id: 'mech', label: 'Ing. Mecánica', icon: Zap, color: 'var(--primary)', cat: 'Ingeniería', affinity: [2, 0, 1] },
+    { id: 'aero', label: 'Ing. Aeronáutica', icon: Plane, color: 'var(--accent)', cat: 'Ingeniería', affinity: [2, 0, 2] },
+    { id: 'industrial', label: 'Ing. Industrial', icon: TrendingUp, color: 'var(--gold)', cat: 'Ingeniería', affinity: [2, 1, 1] },
+    { id: 'energy', label: 'Ing. de Energía', icon: Zap, color: 'var(--primary)', cat: 'Ingeniería', affinity: [2, 0, 2] },
     // Sociales & Humanidades
-    { id: 'law', label: 'Derecho', icon: Scale, color: '#FFA726', cat: 'Social', affinity: [1, 2, 1] },
-    { id: 'journalism', label: 'Periodismo & Comunicación', icon: Megaphone, color: '#FF4500', cat: 'Social', affinity: [0, 2, 1] },
-    { id: 'education', label: 'Educación & Pedagogía', icon: BookOpen, color: '#34D399', cat: 'Social', affinity: [0, 2, 1] },
-    { id: 'polisci', label: 'Ciencias Políticas', icon: Globe, color: '#A78BFA', cat: 'Social', affinity: [0, 2, 1] },
-    { id: 'socialwork', label: 'Trabajo Social', icon: Heart, color: '#FF4500', cat: 'Social', affinity: [0, 2, 0] },
-    { id: 'tourism', label: 'Turismo & Hotelería', icon: Plane, color: '#FFA726', cat: 'Social', affinity: [0, 2, 1] },
+    { id: 'law', label: 'Derecho', icon: Scale, color: 'var(--gold)', cat: 'Social', affinity: [1, 2, 1] },
+    { id: 'journalism', label: 'Periodismo & Comunicación', icon: Megaphone, color: 'var(--primary)', cat: 'Social', affinity: [0, 2, 1] },
+    { id: 'education', label: 'Educación & Pedagogía', icon: BookOpen, color: 'var(--primary)', cat: 'Social', affinity: [0, 2, 1] },
+    { id: 'polisci', label: 'Ciencias Políticas', icon: Globe, color: 'var(--accent)', cat: 'Social', affinity: [0, 2, 1] },
+    { id: 'socialwork', label: 'Trabajo Social', icon: Heart, color: 'var(--primary)', cat: 'Social', affinity: [0, 2, 0] },
+    { id: 'tourism', label: 'Turismo & Hotelería', icon: Plane, color: 'var(--gold)', cat: 'Social', affinity: [0, 2, 1] },
 ]
 
 const CATS = ['Todas', 'Tecnología', 'Negocios', 'Diseño', 'Salud', 'Ciencias', 'Ingeniería', 'Social']
 
 const CAT_COLORS = {
-    'Tecnología': '#00E5FF', 'Negocios': '#FF4500', 'Diseño': '#FFA726',
-    'Salud': '#34D399', 'Ciencias': '#A78BFA', 'Ingeniería': '#FFA726', 'Social': '#FF4500',
+    'Tecnología': 'var(--accent)', 'Negocios': 'var(--primary)', 'Diseño': 'var(--gold)',
+    'Salud': 'var(--primary)', 'Ciencias': 'var(--accent)', 'Ingeniería': 'var(--gold)', 'Social': 'var(--primary)',
 }
 
 function computeScores(answers) {
@@ -98,18 +98,18 @@ function CareerPill({ career, selected, onToggle, rank }) {
             style={{
                 display: 'flex', alignItems: 'center', gap: '8px',
                 padding: '9px 12px', borderRadius: '10px', cursor: 'pointer',
-                background: selected ? `${career.color}12` : '#1a1a1a',
-                border: `1px solid ${selected ? career.color : '#252525'}`,
+                background: selected ? 'var(--card2)' : 'var(--card)',
+                border: `1px solid ${selected ? career.color : 'var(--border)'}`,
                 transition: 'all 0.18s', textAlign: 'left', width: '100%',
-                boxShadow: selected ? `0 0 12px ${career.color}20` : 'none',
+                boxShadow: selected ? `0 0 12px var(--primary-glow)` : 'none',
             }}
         >
-            <div style={{ width: '28px', height: '28px', flexShrink: 0, borderRadius: '7px', background: `${career.color}14`, border: `1px solid ${career.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '28px', height: '28px', flexShrink: 0, borderRadius: '7px', background: 'var(--bg2)', border: `1px solid var(--border)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Icon size={14} color={career.color} strokeWidth={1.8} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ fontFamily: 'Inter', fontWeight: selected ? 700 : 500, fontSize: '0.75rem', color: selected ? career.color : '#c0c0c0', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{career.label}</p>
-                {rank <= 3 && <p style={{ fontFamily: 'Inter', fontSize: '0.57rem', color: '#FFA726', fontWeight: 600, marginTop: '1px' }}>#{rank} afinidad</p>}
+                <p style={{ fontFamily: 'Inter', fontWeight: selected ? 700 : 500, fontSize: '0.75rem', color: selected ? career.color : 'var(--text)', lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{career.label}</p>
+                {rank <= 3 && <p style={{ fontFamily: 'Inter', fontSize: '0.57rem', color: 'var(--gold)', fontWeight: 600, marginTop: '1px' }}>#{rank} afinidad</p>}
             </div>
             {selected && <CheckCircle2 size={13} color={career.color} strokeWidth={2.5} style={{ flexShrink: 0 }} />}
         </motion.button>
@@ -138,27 +138,27 @@ export default function Screen2bCareerSelect({ oracleAnswers = [], onConfirm, on
     const selectedList = ranked.filter(c => selected.has(c.id))
 
     return (
-        <div style={{ height: '100vh', background: '#111111', display: 'flex', flexDirection: 'column', backgroundImage: 'linear-gradient(rgba(0,229,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.018) 1px, transparent 1px)', backgroundSize: '48px 48px' }}>
+        <div style={{ height: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
 
             {/* ── HEADER */}
-            <div style={{ flexShrink: 0, padding: '20px 28px 16px', borderBottom: '1px solid #1e1e1e', background: '#161616' }}>
+            <div style={{ flexShrink: 0, padding: '20px 28px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg2)' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
                     <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '4px' }}>
-                            <div style={{ width: '3px', height: '16px', background: '#FF4500', borderRadius: '2px' }} />
-                            <span style={{ fontFamily: 'Inter', fontSize: '0.58rem', fontWeight: 700, color: '#FF4500', letterSpacing: '0.14em', textTransform: 'uppercase' }}>El Oráculo ha hablado</span>
+                            <div style={{ width: '3px', height: '16px', background: 'var(--primary)', borderRadius: '2px' }} />
+                            <span style={{ fontFamily: 'Inter', fontSize: '0.58rem', fontWeight: 700, color: 'var(--primary)', letterSpacing: '0.14em', textTransform: 'uppercase' }}>El Oráculo ha hablado</span>
                         </div>
-                        <h1 style={{ fontFamily: 'Inter', fontWeight: 900, fontSize: '1.3rem', color: '#f0f0f0', marginBottom: '2px' }}>Elige tus áreas de interés</h1>
-                        <p style={{ fontFamily: 'Inter', fontSize: '0.74rem', color: '#555' }}>Selecciona las que más te llamen la atención — sin límite</p>
+                        <h1 style={{ fontFamily: 'Inter', fontWeight: 900, fontSize: '1.3rem', color: 'var(--text-bright)', marginBottom: '2px' }}>Elige tus áreas de interés</h1>
+                        <p style={{ fontFamily: 'Inter', fontSize: '0.74rem', color: 'var(--text-muted)' }}>Selecciona las que más te llamen la atención — sin límite</p>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                         <motion.div animate={{ opacity: [0.65, 1, 0.65] }} transition={{ repeat: Infinity, duration: 2.5 }}
-                            style={{ display: 'flex', alignItems: 'center', gap: '5px', border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(167,139,250,0.05)', borderRadius: '7px', padding: '6px 12px' }}>
-                            <Sparkles size={11} color="#A78BFA" strokeWidth={2} />
-                            <span style={{ fontFamily: 'Inter', fontSize: '0.65rem', color: '#A78BFA', fontWeight: 600 }}>Ordenado por afinidad con el Oráculo</span>
+                            style={{ display: 'flex', alignItems: 'center', gap: '5px', border: '1px solid var(--border)', background: 'var(--card)', borderRadius: '7px', padding: '6px 12px' }}>
+                            <Sparkles size={11} color="var(--accent)" strokeWidth={2} />
+                            <span style={{ fontFamily: 'Inter', fontSize: '0.65rem', color: 'var(--accent)', fontWeight: 600 }}>Ordenado por afinidad con el Oráculo</span>
                         </motion.div>
-                        <motion.button onClick={onBackToOracle} whileHover={{ background: 'rgba(255,69,0,0.08)' }} whileTap={{ scale: 0.96 }}
-                            style={{ display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid rgba(255,69,0,0.25)', background: 'transparent', borderRadius: '7px', padding: '6px 12px', fontFamily: 'Inter', fontSize: '0.65rem', fontWeight: 600, color: '#FF4500', cursor: 'pointer' }}>
+                        <motion.button onClick={onBackToOracle} whileHover={{ background: 'var(--primary-glow)' }} whileTap={{ scale: 0.96 }}
+                            style={{ display: 'flex', alignItems: 'center', gap: '6px', border: '1px solid var(--border)', background: 'transparent', borderRadius: '7px', padding: '6px 12px', fontFamily: 'Inter', fontSize: '0.65rem', fontWeight: 600, color: 'var(--primary)', cursor: 'pointer' }}>
                             <RotateCcw size={11} strokeWidth={2.5} /> Más preguntas al Oráculo
                         </motion.button>
                     </div>
@@ -168,32 +168,32 @@ export default function Screen2bCareerSelect({ oracleAnswers = [], onConfirm, on
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px', flexWrap: 'wrap' }}>
                     {CATS.map(cat => {
                         const active = activecat === cat
-                        const col = cat === 'Todas' ? '#FF4500' : CAT_COLORS[cat]
+                        const col = cat === 'Todas' ? 'var(--primary)' : CAT_COLORS[cat]
                         return (
                             <motion.button key={cat} onClick={() => setActiveCat(cat)} whileTap={{ scale: 0.95 }}
-                                style={{ padding: '5px 13px', borderRadius: '20px', border: `1px solid ${active ? col : '#252525'}`, background: active ? `${col}14` : 'transparent', color: active ? col : '#555', fontFamily: 'Inter', fontWeight: 600, fontSize: '0.65rem', cursor: 'pointer', transition: 'all 0.18s' }}>
+                                style={{ padding: '5px 13px', borderRadius: '20px', border: `1px solid ${active ? col : 'var(--border)'}`, background: active ? 'var(--bg2)' : 'transparent', color: active ? col : 'var(--text-muted)', fontFamily: 'Inter', fontWeight: 600, fontSize: '0.65rem', cursor: 'pointer', transition: 'all 0.18s' }}>
                                 {cat}
                             </motion.button>
                         )
                     })}
                     <div style={{ flex: 1, minWidth: '140px', maxWidth: '220px', position: 'relative' }}>
                         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar carrera..."
-                            style={{ width: '100%', background: '#1a1a1a', border: '1px solid #252525', borderRadius: '7px', padding: '5px 30px 5px 11px', fontFamily: 'Inter', fontSize: '0.72rem', color: '#c0c0c0', outline: 'none' }} />
+                            style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '7px', padding: '5px 30px 5px 11px', fontFamily: 'Inter', fontSize: '0.72rem', color: 'var(--text)', outline: 'none' }} />
                         {search && (
-                            <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: '#555', display: 'flex' }}>
+                            <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--text-muted)', display: 'flex' }}>
                                 <X size={12} strokeWidth={2} />
                             </button>
                         )}
                     </div>
-                    <span style={{ fontFamily: 'Inter', fontSize: '0.65rem', color: '#444', marginLeft: 'auto' }}>{visible.length} carreras</span>
+                    <span style={{ fontFamily: 'Inter', fontSize: '0.65rem', color: 'var(--text-muted)', marginLeft: 'auto' }}>{visible.length} carreras</span>
                 </div>
             </div>
 
             {/* ── BODY */}
             <div style={{ flex: 1, overflow: 'auto', padding: '16px 28px' }}>
                 {visible.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '48px', color: '#444' }}>
-                        <p style={{ fontFamily: 'Inter', fontSize: '0.85rem' }}>Sin resultados para "<strong style={{ color: '#666' }}>{search}</strong>"</p>
+                    <div style={{ textAlign: 'center', padding: '48px', color: 'var(--text-muted)' }}>
+                        <p style={{ fontFamily: 'Inter', fontSize: '0.85rem' }}>Sin resultados para "<strong style={{ color: 'var(--text)' }}>{search}</strong>"</p>
                     </div>
                 ) : (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '8px' }}>
@@ -206,40 +206,40 @@ export default function Screen2bCareerSelect({ oracleAnswers = [], onConfirm, on
             </div>
 
             {/* ── FOOTER */}
-            <div style={{ flexShrink: 0, background: '#161616', borderTop: '1px solid #1e1e1e', padding: '12px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+            <div style={{ flexShrink: 0, background: 'var(--bg2)', borderTop: '1px solid var(--border)', padding: '12px 28px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
                     {selected.size > 0 ? (
                         <>
-                            <CheckCircle2 size={13} color="#00E5FF" strokeWidth={2.5} />
-                            <span style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: '0.75rem', color: '#00E5FF', flexShrink: 0 }}>
+                            <CheckCircle2 size={13} color="var(--accent)" strokeWidth={2.5} />
+                            <span style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: '0.75rem', color: 'var(--accent)', flexShrink: 0 }}>
                                 {selected.size} seleccionada{selected.size !== 1 ? 's' : ''}
                             </span>
                             <div style={{ display: 'flex', gap: '4px', overflow: 'hidden', flex: 1 }}>
                                 <AnimatePresence>
                                     {selectedList.slice(0, 4).map(c => (
                                         <motion.span key={c.id} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-                                            style={{ fontFamily: 'Inter', fontSize: '0.62rem', fontWeight: 600, color: c.color, background: `${c.color}12`, border: `1px solid ${c.color}28`, borderRadius: '5px', padding: '2px 8px', whiteSpace: 'nowrap' }}>
+                                            style={{ fontFamily: 'Inter', fontSize: '0.62rem', fontWeight: 600, color: c.color, background: 'var(--bg)', border: `1px solid var(--border)`, borderRadius: '5px', padding: '2px 8px', whiteSpace: 'nowrap' }}>
                                             {c.label}
                                         </motion.span>
                                     ))}
                                     {selected.size > 4 && (
-                                        <span style={{ fontFamily: 'Inter', fontSize: '0.62rem', color: '#555', padding: '2px 6px' }}>+{selected.size - 4} más</span>
+                                        <span style={{ fontFamily: 'Inter', fontSize: '0.62rem', color: 'var(--text-muted)', padding: '2px 6px' }}>+{selected.size - 4} más</span>
                                     )}
                                 </AnimatePresence>
                             </div>
                         </>
                     ) : (
-                        <span style={{ fontFamily: 'Inter', fontSize: '0.74rem', color: '#3a3a3a' }}>Selecciona al menos un área para continuar</span>
+                        <span style={{ fontFamily: 'Inter', fontSize: '0.74rem', color: 'var(--text-muted)' }}>Selecciona al menos un área para continuar</span>
                     )}
                 </div>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
-                    <motion.button onClick={onBackToOracle} whileHover={{ color: '#aaa' }} whileTap={{ scale: 0.96 }}
-                        style={{ padding: '9px 16px', border: '1px solid #252525', background: 'transparent', borderRadius: '7px', fontFamily: 'Inter', fontSize: '0.72rem', fontWeight: 600, color: '#555', cursor: 'pointer' }}>
+                    <motion.button onClick={onBackToOracle} whileHover={{ color: 'var(--text)' }} whileTap={{ scale: 0.96 }}
+                        style={{ padding: '9px 16px', border: '1px solid var(--border)', background: 'transparent', borderRadius: '7px', fontFamily: 'Inter', fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)', cursor: 'pointer' }}>
                         Continuar con el Oráculo
                     </motion.button>
                     <motion.button disabled={selected.size === 0} onClick={() => onConfirm(selectedList)}
-                        whileHover={selected.size > 0 ? { background: '#cc3700', boxShadow: '0 4px 18px rgba(255,69,0,0.5)' } : {}} whileTap={{ scale: 0.97 }}
-                        style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '9px 20px', border: 'none', borderRadius: '8px', background: selected.size > 0 ? '#FF4500' : '#252525', color: selected.size > 0 ? '#fff' : '#555', fontFamily: 'Inter', fontWeight: 700, fontSize: '0.78rem', cursor: selected.size > 0 ? 'pointer' : 'not-allowed', boxShadow: selected.size > 0 ? '0 4px 16px rgba(255,69,0,0.4)' : 'none', transition: 'all 0.2s' }}>
+                        whileHover={selected.size > 0 ? { background: 'var(--primary-dim)', boxShadow: '0 4px 18px var(--primary-glow)' } : {}} whileTap={{ scale: 0.97 }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '9px 20px', border: 'none', borderRadius: '8px', background: selected.size > 0 ? 'var(--primary)' : 'var(--bg2)', color: selected.size > 0 ? '#fff' : 'var(--text-muted)', fontFamily: 'Inter', fontWeight: 700, fontSize: '0.78rem', cursor: selected.size > 0 ? 'pointer' : 'not-allowed', boxShadow: selected.size > 0 ? '0 4px 16px var(--primary-glow)' : 'none', transition: 'all 0.2s' }}>
                         Ir al Campus <ArrowRight size={14} strokeWidth={2.5} />
                     </motion.button>
                 </div>

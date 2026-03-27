@@ -17,8 +17,8 @@ import {
 // ── Color Themes ───────────────────────────────────────────────
 const THEMES = [
   { id: '1', name: 'Soft Cyberpunk', primary: '#FF4500', accent: '#00E5FF', bg: '#111111' },
-  { id: '2', name: 'Forest Neon', primary: '#22C55E', accent: '#EF4444', bg: '#020617' },
-  { id: '3', name: 'Blade Runner', primary: '#FF4500', accent: '#00E5FF', bg: '#111111' },
+  { id: '2', name: 'Magenta Noir', primary: '#E5007D', accent: '#00A9CE', bg: '#050505' },
+  { id: '3', name: 'Forest Neon', primary: '#22C55E', accent: '#EF4444', bg: '#020617' },
 ]
 
 // ── Theme Switcher ────────────────────────────────────────────
@@ -45,28 +45,28 @@ function ThemeSwitcher({ activeTheme, onThemeChange }) {
         title="Cambiar tema de colores"
         style={{
           display: 'flex', alignItems: 'center', gap: '7px',
-          background: 'rgba(20,20,20,0.88)',
+          background: 'var(--bg2)',
           backdropFilter: 'blur(14px)',
-          border: `1px solid ${active.primary}55`,
+          border: `1px solid var(--border)`,
           borderRadius: '12px',
           padding: '7px 13px',
           cursor: 'pointer',
-          boxShadow: `0 0 14px ${active.primary}33, 0 4px 16px rgba(0,0,0,0.5)`,
+          boxShadow: `0 0 14px var(--primary-glow), 0 4px 16px rgba(0,0,0,0.5)`,
           transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
         }}
       >
-        <Palette size={15} color={active.primary} />
+        <Palette size={15} color="var(--primary)" />
         <span style={{
           fontFamily: 'Inter, sans-serif', fontSize: '0.62rem', fontWeight: 600,
           letterSpacing: '0.06em', textTransform: 'uppercase',
-          color: active.primary,
+          color: 'var(--primary)',
         }}>
           {active.name}
         </span>
         {/* Color swatches preview */}
         <div style={{ display: 'flex', gap: '3px', marginLeft: '2px' }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: active.primary }} />
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: active.accent }} />
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--primary)' }} />
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)' }} />
         </div>
       </motion.button>
 
@@ -131,13 +131,11 @@ function ThemeSwitcher({ activeTheme, onThemeChange }) {
                       color: '#555', margin: 0, marginTop: '1px',
                     }}>Tema {theme.id}</p>
                   </div>
-                  {isActive && (
-                    <div style={{
+                  <div style={{
                       marginLeft: 'auto', width: 6, height: 6, borderRadius: '50%',
                       background: theme.primary,
-                      boxShadow: `0 0 6px ${theme.primary}`,
+                      boxShadow: `0 0 6px ${theme.primary}aa`,
                     }} />
-                  )}
                 </motion.button>
               )
             })}
@@ -175,9 +173,9 @@ function BottomNav({ current, onNavigate }) {
       }}
     >
       <div style={{
-        background: 'rgba(20,20,20,0.92)',
+        background: 'var(--bg2)',
         backdropFilter: 'blur(16px)',
-        border: '1px solid rgba(255,255,255,0.07)',
+        border: '1px solid var(--border)',
         borderRadius: '20px',
         padding: '6px 10px',
         display: 'flex', gap: '2px',
@@ -195,7 +193,7 @@ function BottomNav({ current, onNavigate }) {
               style={{
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px',
                 padding: '8px 18px', borderRadius: '14px', border: 'none', cursor: 'pointer',
-                background: active ? 'rgba(255,69,0,0.15)' : 'transparent',
+                background: active ? 'var(--primary-glow)' : 'transparent',
                 position: 'relative', transition: 'background 0.2s',
               }}
             >
@@ -205,20 +203,20 @@ function BottomNav({ current, onNavigate }) {
                   style={{
                     position: 'absolute', top: '5px',
                     width: '4px', height: '4px', borderRadius: '50%',
-                    background: '#FF4500',
-                    boxShadow: '0 0 6px rgba(255,69,0,0.8)',
+                    background: 'var(--primary)',
+                    boxShadow: '0 0 6px var(--primary-glow)',
                   }}
                 />
               )}
               <Icon
                 size={18}
                 strokeWidth={active ? 2.5 : 1.8}
-                color={active ? '#FF4500' : '#555'}
+                color={active ? 'var(--primary)' : 'var(--text-muted)'}
                 style={{ transition: 'color 0.2s' }}
               />
               <span style={{
                 fontFamily: 'Inter, sans-serif', fontSize: '0.58rem', fontWeight: active ? 700 : 500,
-                color: active ? '#FF4500' : '#555', letterSpacing: '0.04em',
+                color: active ? 'var(--primary)' : 'var(--text-muted)', letterSpacing: '0.04em',
                 transition: 'color 0.2s',
               }}>
                 {label}

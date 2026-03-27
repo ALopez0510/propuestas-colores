@@ -4,6 +4,22 @@
    SOFT CYBERPUNK DESIGN TOKENS
 ═══════════════════════════════════════ */
 :root {
+  /* Default fallbacks */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+  --radius-card: 8px;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* ═══════════════════════════════════════
+   THEME 1: SOFT CYBERPUNK (Default)
+   ═══════════════════════════════════════ */
+[data-theme="1"], :root:not([data-theme]) {
   --bg: #111111;
   --bg2: #181818;
   --card: #1c1c1c;
@@ -27,16 +43,64 @@
 
   --border: #2a2a2a;
   --border-accent: rgba(0, 229, 255, 0.25);
+}
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
+/* ═══════════════════════════════════════
+   THEME 2: MAGENTA NOIR
+   ═══════════════════════════════════════ */
+[data-theme="2"] {
+  --bg: #050505;
+  --bg2: #121212;
+  --card: #1A1A1A;
+  --card2: #222222;
+  --secondary: #2a2a2a;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 9999px;
-  --radius-card: 8px;
+  --primary: #E5007D;
+  --primary-dim: #c0006a;
+  --primary-glow: rgba(229, 0, 125, 0.35);
+
+  --accent: #00A9CE;
+  --accent-dim: #008eb0;
+  --accent-glow: rgba(0, 169, 206, 0.3);
+
+  --warm: #FF4D94;
+  --gold: #FFD700;
+
+  --text: #ffffff;
+  --text-bright: #ffffff;
+  --text-muted: #888888;
+
+  --border: #222222;
+  --border-accent: rgba(229, 0, 125, 0.25);
+}
+
+/* ═══════════════════════════════════════
+   THEME 3: FOREST NEON
+   ═══════════════════════════════════════ */
+[data-theme="3"] {
+  --bg: #020617;
+  --bg2: #0f172a;
+  --card: #14532D;
+  --card2: #166534;
+  --secondary: #064e3b;
+
+  --primary: #22C55E;
+  --primary-dim: #16a34a;
+  --primary-glow: rgba(34, 197, 94, 0.35);
+
+  --accent: #EF4444;
+  --accent-dim: #dc2626;
+  --accent-glow: rgba(239, 68, 68, 0.3);
+
+  --warm: #FACC15;
+  --gold: #EAB308;
+
+  --text: #DCFCE7;
+  --text-bright: #F0FDF4;
+  --text-muted: #4ade80;
+
+  --border: #065f46;
+  --border-accent: rgba(34, 197, 94, 0.25);
 }
 
 /* ═══════════════════════════════════════

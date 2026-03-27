@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Folder, Radio, FlaskConical, ArrowRight, CheckCircle2, ChevronRight } from 'lucide-react'
 
@@ -7,19 +7,22 @@ const QUESTIONS = [
         text: 'El equipo no se pone de acuerdo sobre la fecha. ¿Qué haces?',
         answers: ['Analizar datos y proponer fechas', 'Organizar una reunión para alinear al equipo'],
         icon: Folder,
-        color: '#00E5FF',
+        color: 'var(--accent)',
+        glow: 'var(--accent-glow)',
     },
     {
         text: 'Un cliente pide un cambio de último minuto. ¿Cuál es tu respuesta?',
         answers: ['Evaluar el impacto y proponer solución', 'Escuchar al cliente y gestionar expectativas'],
         icon: Radio,
-        color: '#FF4500',
+        color: 'var(--primary)',
+        glow: 'var(--primary-glow)',
     },
     {
         text: 'Te asignan un proyecto ambiguo sin instrucciones claras. ¿Cómo arrancas?',
         answers: ['Definir alcance y pedir claridad', 'Explorar ideas con el equipo'],
         icon: FlaskConical,
-        color: '#FFA726',
+        color: 'var(--gold)',
+        glow: 'var(--primary-glow)', // fallback to primary glow or similar
     },
 ]
 
@@ -63,17 +66,15 @@ export default function Screen2Onboarding({ onNext }) {
 
     return (
         <div style={{
-            minHeight: '100vh', background: '#111111',
+            minHeight: '100vh', background: 'var(--bg)',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             padding: '24px', position: 'relative',
-            backgroundImage: 'linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
         }}>
             {/* Warm glow */}
             <div style={{
                 position: 'absolute', top: '40%', left: '50%', transform: 'translate(-50%,-50%)',
                 width: '600px', height: '400px', borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(255,69,0,0.05) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, var(--primary-glow) 0%, transparent 70%)',
                 pointerEvents: 'none'
             }} />
 
@@ -90,24 +91,24 @@ export default function Screen2Onboarding({ onNext }) {
                             position: 'fixed', top: '28px', left: '50%',
                             transform: 'translateX(-50%)',
                             zIndex: 9999,
-                            background: '#1c1c1c',
-                            border: '1px solid rgba(0,229,255,0.35)',
-                            borderLeft: '3px solid #00E5FF',
+                            background: 'var(--card)',
+                            border: '1px solid var(--border-accent)',
+                            borderLeft: '3px solid var(--accent)',
                             borderRadius: '10px',
                             padding: '12px 22px',
                             display: 'flex', alignItems: 'center', gap: '10px',
-                            boxShadow: '0 4px 24px rgba(0,229,255,0.15), 0 8px 32px rgba(0,0,0,0.5)',
+                            boxShadow: '0 4px 24px var(--accent-glow), 0 8px 32px rgba(0,0,0,0.5)',
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        <CheckCircle2 size={16} color="#00E5FF" strokeWidth={2.5} />
+                        <CheckCircle2 size={16} color="var(--accent)" strokeWidth={2.5} />
                         <span style={{
                             fontFamily: 'Inter, sans-serif', fontWeight: 600,
-                            fontSize: '0.85rem', color: '#e0e0e0',
+                            fontSize: '0.85rem', color: 'var(--text)',
                         }}>
                             {feedback.text}
                         </span>
-                        <ArrowRight size={14} color="#00E5FF" strokeWidth={2.5} />
+                        <ArrowRight size={14} color="var(--accent)" strokeWidth={2.5} />
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -117,25 +118,25 @@ export default function Screen2Onboarding({ onNext }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <span style={{
                         fontFamily: 'Inter, sans-serif', fontWeight: 700,
-                        fontSize: '0.65rem', color: '#00E5FF', letterSpacing: '0.14em', textTransform: 'uppercase'
+                        fontSize: '0.65rem', color: 'var(--accent)', letterSpacing: '0.14em', textTransform: 'uppercase'
                     }}>&gt; ENERGÍA DEL ORÁCULO</span>
-                    <span style={{ fontFamily: 'Inter, sans-serif', color: '#FF4500', fontSize: '0.9rem', fontWeight: 700 }}>{progress}%</span>
+                    <span style={{ fontFamily: 'Inter, sans-serif', color: 'var(--primary)', fontSize: '0.9rem', fontWeight: 700 }}>{progress}%</span>
                 </div>
-                <div style={{ background: 'rgba(255,255,255,0.07)', borderRadius: '9999px', overflow: 'hidden', height: '7px', border: '1px solid #2a2a2a' }}>
+                <div style={{ background: 'var(--bg2)', borderRadius: '9999px', overflow: 'hidden', height: '7px', border: '1px solid var(--border)' }}>
                     <motion.div
                         animate={{ width: `${progress}%` }}
                         transition={{ duration: 0.6, ease: 'easeOut' }}
                         style={{
                             height: '7px', borderRadius: '9999px',
-                            background: 'linear-gradient(90deg, #FF4500, #00E5FF)',
-                            boxShadow: '0 0 8px rgba(0,229,255,0.4)'
+                            background: 'linear-gradient(90deg, var(--primary), var(--accent))',
+                            boxShadow: '0 0 8px var(--accent-glow)'
                         }}
                     />
                 </div>
                 <p style={{
                     textAlign: 'center', marginTop: '12px',
                     fontFamily: 'Inter, sans-serif', fontWeight: 600,
-                    fontSize: '0.72rem', color: '#555', letterSpacing: '0.06em', textTransform: 'uppercase'
+                    fontSize: '0.72rem', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase'
                 }}>
                     Pregunta {cardIndex + 1} / {QUESTIONS.length} — El Oráculo te evalúa
                 </p>
@@ -151,11 +152,11 @@ export default function Screen2Onboarding({ onNext }) {
                         transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                         style={{
                             position: 'absolute', inset: 0,
-                            background: '#1c1c1c',
-                            border: '1px solid #2a2a2a',
+                            background: 'var(--card)',
+                            border: '1px solid var(--border)',
                             borderTop: `2px solid ${q.color}`,
                             borderRadius: '12px',
-                            boxShadow: `0 0 24px ${q.color}18, 0 12px 40px rgba(0,0,0,0.6)`,
+                            boxShadow: `0 0 24px ${q.glow}, 0 12px 40px rgba(0,0,0,0.6)`,
                             overflow: 'hidden',
                             display: 'flex', flexDirection: 'column',
                         }}
@@ -163,27 +164,27 @@ export default function Screen2Onboarding({ onNext }) {
                         {/* Illustration area — icon instead of emoji */}
                         <div style={{
                             flex: '1', margin: '18px 18px 0',
-                            border: '1px solid #2a2a2a', borderRadius: '8px',
-                            background: `${q.color}06`,
+                            border: '1px solid var(--border)', borderRadius: '8px',
+                            background: q.glow,
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             position: 'relative', overflow: 'hidden'
                         }}>
                             <div style={{
                                 position: 'absolute', inset: 0,
-                                backgroundImage: 'linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px)',
+                                backgroundImage: `linear-gradient(${q.glow} 1px, transparent 1px), linear-gradient(90deg, ${q.glow} 1px, transparent 1px)`,
                                 backgroundSize: '20px 20px'
                             }} />
                             {/* Soft glow ring */}
                             <div style={{
                                 position: 'absolute',
                                 width: '90px', height: '90px', borderRadius: '50%',
-                                background: `radial-gradient(circle, ${q.color}18 0%, transparent 70%)`,
+                                background: `radial-gradient(circle, ${q.glow} 0%, transparent 70%)`,
                                 pointerEvents: 'none'
                             }} />
                             <div style={{
                                 width: '52px', height: '52px', borderRadius: '14px',
-                                background: `${q.color}14`,
-                                border: `1.5px solid ${q.color}44`,
+                                background: q.glow,
+                                border: `1.5px solid ${q.glow}`,
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 position: 'relative', zIndex: 1,
                             }}>
@@ -192,7 +193,7 @@ export default function Screen2Onboarding({ onNext }) {
                         </div>
                         {/* Question */}
                         <div style={{ padding: '16px 22px 20px', textAlign: 'center' }}>
-                            <p style={{ fontSize: '0.9rem', lineHeight: '1.6', color: '#e0e0e0', fontFamily: 'Inter, sans-serif', fontWeight: 500 }}>
+                            <p style={{ fontSize: '0.9rem', lineHeight: '1.6', color: 'var(--text)', fontFamily: 'Inter, sans-serif', fontWeight: 500 }}>
                                 {q.text}
                             </p>
                         </div>
@@ -203,13 +204,13 @@ export default function Screen2Onboarding({ onNext }) {
             {/* Answer Buttons */}
             <div style={{ width: '100%', maxWidth: '440px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '22px' }}>
                 {[
-                    { color: '#00E5FF', bg: 'rgba(0,229,255,0.08)', shadow: 'rgba(0,229,255,0.25)', dir: -1 },
-                    { color: '#FF4500', bg: 'rgba(255,69,0,0.08)', shadow: 'rgba(255,69,0,0.25)', dir: 1 }
+                    { color: 'var(--accent)', bg: 'var(--accent-glow)', shadow: 'var(--accent-glow)', dir: -1 },
+                    { color: 'var(--primary)', bg: 'var(--primary-glow)', shadow: 'var(--primary-glow)', dir: 1 }
                 ].map(({ color, bg, shadow, dir }, i) => (
                     <motion.button key={i}
                         style={{
                             background: bg, color: color,
-                            border: `1px solid ${color}44`,
+                            border: `1px solid ${color}`,
                             borderRadius: '10px', padding: '16px 14px',
                             fontFamily: 'Inter, sans-serif', fontWeight: 600,
                             fontSize: '0.8rem', textAlign: 'center', lineHeight: '1.5',
