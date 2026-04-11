@@ -42,9 +42,15 @@ export default function Screen7Community({ onNavigate }) {
     const [servers, setServers] = useState([])
     const [leaderboard, setLeaderboard] = useState([])
     const [loading, setLoading] = useState(true)
+    
+    // --- ESTADOS PARA LOS MENSAJES Y MODAL ---
+    const [threads, setThreads] = useState([])
+    const [showNewThread, setShowNewThread] = useState(false)
+    const [draftTitle, setDraftTitle] = useState('')
+    const [draft, setDraft] = useState('')
     const [search, setSearch] = useState('')
 
-    // --- CARGA DE DATOS REALES ---
+    // --- CARGA DE DATOS INICIALES ---
     useEffect(() => {
         const fetchCommunityData = async () => {
             try {
@@ -67,7 +73,8 @@ export default function Screen7Community({ onNavigate }) {
                             Icon: ICON_MAP[cat.slug] || Cpu,
                             channels: [
                                 { id: `gen-${cat.id}`, name: 'general', icon: Hash, unread: 0 },
-                                { id: `ann-${cat.id}`, name: 'anuncios', icon: Volume2, unread: 0 }
+                                { id: `ann-${cat.id}`, name: 'anuncios', icon: Volume2, unread: 0 },
+                                { id: `ent-${cat.id}`, name: 'entrevistas-tech', icon: MessageSquare, unread: 0 } // Aseguramos que exista el canal del seeder
                             ]
                         }
                     });
@@ -83,6 +90,68 @@ export default function Screen7Community({ onNavigate }) {
         };
         fetchCommunityData();
     }, []);
+
+    // --- EFECTO PARA CARGAR MENSAJES REALES ---
+    useEffect(() => {
+        const fetchMessages = async () => {
+            if (!activeChannel) return;
+            try {
+                const response = await api.get(`/api/v1/community/messages/${activeChannel.name}`);
+                
+                const formattedThreads = response.data.map(msg => {
+                    const emailName = msg.user_email.split('@')[0];
+                    return {
+                        id: msg.id,
+                        author: emailName,
+                        initials: emailName.substring(0, 2).toUpperCase(),
+                        time: new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                        title: `Mensaje de ${emailName}`,
+                        body: msg.content,
+                        likes: 0,
+                        replies: 0,
+                        pinned: false
+                    }
+                });
+                
+                setThreads(formattedThreads.reverse());
+            } catch (err) {
+                console.error("No hay mensajes previos en este canal o hubo un error.");
+                setThreads([]);
+            }
+        };
+
+        fetchMessages();
+    }, [activeChannel]);
+
+    // --- FUNCIÓN PARA PUBLICAR MENSAJES ---
+    const handlePost = async () => {
+        if (!draft.trim()) return;
+        
+        try {
+            const fullContent = draftTitle.trim() ? `**${draftTitle.trim()}**\n${draft.trim()}` : draft.trim();
+            
+            // Enviamos el post al backend
+            await api.post(`/api/v1/community/messages/${activeChannel.name}?content=${encodeURIComponent(fullContent)}`);
+            
+            setShowNewThread(false);
+            setDraftTitle('');
+            setDraft('');
+            
+            // Truco rápido para recargar los mensajes del canal actual
+            const current = activeChannel;
+            setActiveChannel(null);
+            setTimeout(() => setActiveChannel(current), 50);
+            
+        } catch (err) {
+            console.error("Error publicando el hilo:", err);
+            alert("No se pudo publicar el mensaje. Verifica tu conexión.");
+        }
+    }
+
+    // Buscador
+    const displayed = threads.filter(t =>
+        !search || t.title.toLowerCase().includes(search.toLowerCase()) || t.body.toLowerCase().includes(search.toLowerCase())
+    )
 
     return (
         <div style={{ height: '100vh', background: 'var(--bg)', display: 'flex', overflow: 'hidden' }}>
@@ -125,11 +194,27 @@ export default function Screen7Community({ onNavigate }) {
 
             {/* ── THREADS FEED */}
             <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                <div style={{ padding: '14px 22px', borderBottom: '1px solid var(--border)', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                {/* Cabecera con Buscador y Botón */}
+                <div style={{ padding: '14px 22px', borderBottom: '1px solid var(--border)', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
                         <Hash size={18} color={activeServer ? activeServer.color : 'var(--primary)'} />
                         <h2 style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-bright)' }}>{activeChannel ? activeChannel.name : 'lobby'}</h2>
                     </div>
+                    
+                    {activeServer && (
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flex: 1, maxWidth: '340px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '7px', padding: '7px 12px', flex: 1 }}>
+                                <Search size={13} color="var(--text-muted)" strokeWidth={2} />
+                                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar en el canal..."
+                                    style={{ background: 'transparent', border: 'none', outline: 'none', flex: 1, fontFamily: 'Inter', fontSize: '0.75rem', color: 'var(--text-bright)' }} />
+                            </div>
+                            <motion.button onClick={() => setShowNewThread(true)}
+                                whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}
+                                style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--primary)', border: 'none', borderRadius: '7px', padding: '8px 14px', fontFamily: 'Inter', fontWeight: 700, fontSize: '0.72rem', color: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                                <Plus size={13} strokeWidth={2.5} /> Nuevo hilo
+                            </motion.button>
+                        </div>
+                    )}
                 </div>
 
                 <div style={{ flex: 1, overflowY: 'auto', padding: '20px 22px' }}>
@@ -141,7 +226,15 @@ export default function Screen7Community({ onNavigate }) {
                             <button onClick={() => onNavigate(4)} style={{ marginTop: '20px', background: 'var(--primary)', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>Explorar Comunidades</button>
                         </div>
                     ) : (
-                        <ThreadCard thread={{ title: 'Bienvenidos al servidor', body: `Acabas de entrar al canal de ${activeServer.label}. Aquí podrás colaborar con otros estudiantes.`, author: 'Sistema', time: 'ahora' }} color={activeServer.color} />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                            {displayed.length > 0 ? (
+                                displayed.map((thread) => (
+                                    <ThreadCard key={thread.id} thread={thread} color={activeServer.color} />
+                                ))
+                            ) : (
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', marginTop: '20px' }}>No hay mensajes aquí aún. ¡Sé el primero en escribir!</p>
+                            )}
+                        </div>
                     )}
                 </div>
             </main>
@@ -165,6 +258,47 @@ export default function Screen7Community({ onNavigate }) {
                     </div>
                 )) : <p style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>Cargando ranking...</p>}
             </aside>
+
+            {/* ── NEW THREAD MODAL ── */}
+            <AnimatePresence>
+                {showNewThread && (
+                    <>
+                        <motion.div key="nt-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            onClick={() => { setShowNewThread(false); setDraft(''); setDraftTitle('') }}
+                            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(6px)', zIndex: 100 }} />
+                        <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 101, pointerEvents: 'none' }}>
+                            <motion.div key="nt-modal" initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} transition={{ type: 'spring', damping: 26, stiffness: 300 }}
+                                style={{ width: 'min(560px, 94vw)', background: 'var(--bg2)', border: `1px solid var(--border)`, borderTop: `2px solid ${activeServer.color}`, borderRadius: '16px', boxShadow: `0 0 60px rgba(0,0,0,0.9)`, overflow: 'hidden', pointerEvents: 'all' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 22px', borderBottom: '1px solid var(--border)', background: 'var(--card)' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Hash size={15} color={activeServer.color} strokeWidth={2.5} />
+                                        <h3 style={{ fontFamily: 'Inter', fontWeight: 800, fontSize: '0.88rem', color: 'var(--text-bright)' }}>Nuevo hilo en #{activeChannel?.name}</h3>
+                                    </div>
+                                    <button onClick={() => { setShowNewThread(false); setDraft(''); setDraftTitle('') }}
+                                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                                        <X size={18} strokeWidth={2.5} />
+                                    </button>
+                                </div>
+                                <div style={{ padding: '18px 22px' }}>
+                                    <input value={draftTitle} onChange={e => setDraftTitle(e.target.value)} placeholder="Título del hilo (opcional)..."
+                                        style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 14px', fontFamily: 'Inter', fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-bright)', outline: 'none', marginBottom: '10px', boxSizing: 'border-box' }} />
+                                    <textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Explica tu pregunta, comparte un recurso, abre un debate..." rows={5}
+                                        style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 14px', fontFamily: 'Inter', fontSize: '0.84rem', color: 'var(--text)', outline: 'none', resize: 'none', lineHeight: 1.6, boxSizing: 'border-box' }} />
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '14px', gap: '10px' }}>
+                                        <button onClick={() => { setShowNewThread(false); setDraft(''); setDraftTitle('') }}
+                                            style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-muted)', fontFamily: 'Inter', fontWeight: 600, fontSize: '0.78rem', cursor: 'pointer' }}>Cancelar</button>
+                                        <motion.button onClick={handlePost} disabled={!draft.trim()}
+                                            whileHover={draft.trim() ? { scale: 1.02 } : {}} whileTap={draft.trim() ? { scale: 0.97 } : {}}
+                                            style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 20px', borderRadius: '8px', border: 'none', background: draft.trim() ? 'var(--primary)' : 'var(--bg2)', color: draft.trim() ? '#fff' : 'var(--text-muted)', fontFamily: 'Inter', fontWeight: 700, fontSize: '0.78rem', cursor: draft.trim() ? 'pointer' : 'not-allowed', transition: 'all 0.2s' }}>
+                                            <Send size={13} strokeWidth={2.5} /> Publicar hilo
+                                        </motion.button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
+                    </>
+                )}
+            </AnimatePresence>
         </div>
     )
 }

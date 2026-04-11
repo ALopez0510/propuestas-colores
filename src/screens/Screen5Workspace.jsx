@@ -1,371 +1,461 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import api from '../services/api' // Tu puente con el backend
 import {
-    Send, Sparkles, Bot, Upload, FileText, X, Paperclip,
-    CheckCircle2, HelpCircle, Lightbulb
+    Flame, Lock, Cloud, Handshake, Palette,
+    ChevronRight, X, Clock, Layers, Building2,
+    Star, Zap, Award, CheckCircle2, ArrowRight,
+    Sparkles, Brain, Filter, Search, Grid, List,
+    Cpu, Briefcase, Pen, Globe, Target, Shuffle,
+    PlayCircle, BookOpen, MonitorPlay, ArrowLeft
 } from 'lucide-react'
 
-// Dejamos los mensajes iniciales vacíos o con un saludo genérico del sistema
-const INITIAL_MESSAGES = [
-    { from: 'ai', text: '// SISTEMA INICIALIZADO — Esperando carga de misión...' },
-]
+const TABS = ['Misiones Principales', 'Misiones Secundarias', 'Explorar catálogo']
 
-const QUICK_PILLS = [
-    { label: '¿Cómo empiezo?', icon: Sparkles },
-    { label: 'Dame una pista', icon: Lightbulb },
-]
+// Mapa de iconos para asignar dinámicamente según la categoría de la DB
+const ICON_MAP = {
+    'Tecnología': Cpu,
+    'Negocios': Briefcase,
+    'Diseño': Pen,
+    'Marketing': Flame,
+    'Ciberseguridad': Target,
+    'Cloud': Cloud,
+};
 
-// Placeholder vacío
-const EMPTY_PLACEHOLDER = `// ESPACIO DE TRABAJO
-// ESPERANDO ENTRADA DE DATOS...
+const CATEGORIES = ['Todos', 'Tecnología', 'Negocios', 'Diseño', 'Marketing']
+const DIFFICULTY_LABELS = { 1: 'Básico', 2: 'Básico', 3: 'Intermedio', 4: 'Avanzado' }
 
-`
+// AI indicator badge
+function AIBadge({ active }) {
+    return (
+        <motion.div
+            animate={{ opacity: active ? [0.7, 1, 0.7] : 1 }}
+            transition={{ repeat: active ? Infinity : 0, duration: 2 }}
+            style={{ display: 'flex', alignItems: 'center', gap: '7px', background: 'var(--accent-glow)', border: '1px solid var(--border-accent)', borderRadius: '8px', padding: '6px 14px' }}>
+            <Brain size={13} color="var(--accent)" strokeWidth={2} />
+            <span style={{ fontFamily: 'Inter', fontSize: '0.7rem', fontWeight: 600, color: 'var(--accent)' }}>
+                {active ? 'IA actualizando preferencias...' : 'Catálogo inteligente'}
+            </span>
+            {active && (
+                <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}>
+                    <Sparkles size={11} color="var(--accent)" strokeWidth={2} />
+                </motion.div>
+            )}
+        </motion.div>
+    )
+}
 
-export default function Screen5Workspace({ onNext }) {
-    const [messages, setMessages] = useState(INITIAL_MESSAGES)
-    const [inputText, setInputText] = useState('')
-    const [contractText, setContractText] = useState(EMPTY_PLACEHOLDER)
-    const [uploadedFiles, setUploadedFiles] = useState([])
-    const [isDragging, setIsDragging] = useState(false)
-    const [activeTab, setActiveTab] = useState('editor')   // 'editor' | 'uploads'
-    const chatEndRef = useRef(null)
-    const fileInputRef = useRef(null)
+// Catalog card (grid view)
+function CatalogCard({ mission, onSelect }) {
+    const CategoryIcon = mission.categoryIcon || Target
+    return (
+        <motion.div
+            whileHover={{ y: -4, boxShadow: `0 12px 36px var(--primary-glow)` }}
+            onClick={() => onSelect(mission)}
+            style={{ background: 'var(--card)', border: '1px solid var(--border)', borderTop: `2px solid ${mission.color}`, borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ height: '90px', background: `linear-gradient(135deg, var(--bg2) 0%, var(--bg) 100%)`, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: `1px solid var(--border)` }}>
+                <div style={{ position: 'absolute', width: '70px', height: '70px', borderRadius: '50%', background: `radial-gradient(circle, ${mission.glow} 0%, transparent 70%)`, pointerEvents: 'none' }} />
+                <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'var(--bg2)', border: `1.5px solid var(--border)`, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 1 }}>
+                    <mission.Icon size={22} color={mission.color} strokeWidth={1.8} />
+                </div>
+                {!mission.unlocked && (
+                    <div style={{ position: 'absolute', inset: 0, backdropFilter: 'blur(4px)', background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                        <Lock size={16} color="var(--text-muted)" strokeWidth={2} />
+                        <span style={{ fontFamily: 'Inter', fontSize: '0.62rem', fontWeight: 600, color: 'var(--text-muted)' }}>Niv. {mission.requiredLevel}</span>
+                    </div>
+                )}
+                <div style={{ position: 'absolute', top: '8px', left: '8px', display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--bg2)', border: `1px solid var(--border)`, borderRadius: '5px', padding: '2px 8px' }}>
+                    <CategoryIcon size={9} color={mission.color} strokeWidth={2.5} />
+                    <span style={{ fontFamily: 'Inter', fontSize: '0.58rem', fontWeight: 700, color: mission.color, letterSpacing: '0.06em' }}>{mission.category?.toUpperCase() || 'GENERAL'}</span>
+                </div>
+            </div>
+            <div style={{ padding: '14px', flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '0.78rem', color: 'var(--text-bright)', lineHeight: 1.35, letterSpacing: '0.02em' }}>{mission.title}</h3>
+                <p style={{ fontFamily: 'Inter', fontSize: '0.73rem', color: 'var(--text-muted)', lineHeight: 1.45, flex: 1 }}>{mission.subtitle}</p>
+                <div style={{ display: 'flex', gap: '4px', alignItems: 'center', marginTop: 'auto' }}>
+                    {Array.from({ length: 4 }).map((_, f) => (
+                        <Flame key={f} size={11} color={f < mission.difficulty ? 'var(--primary)' : 'var(--border)'} fill={f < mission.difficulty ? 'var(--primary)' : 'none'} strokeWidth={2} />
+                    ))}
+                    <span style={{ fontFamily: 'Inter', fontSize: '0.62rem', color: 'var(--text-muted)', marginLeft: '4px' }}>{DIFFICULTY_LABELS[mission.difficulty]}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Clock size={10} color="var(--text-muted)" strokeWidth={2} />
+                        <span style={{ fontFamily: 'Inter', fontSize: '0.65rem', color: 'var(--text-muted)' }}>{mission.estimatedTime}</span>
+                    </div>
+                    <span style={{ fontFamily: 'Inter', fontSize: '0.65rem', fontWeight: 700, color: 'var(--accent)' }}>{mission.xp}</span>
+                </div>
+            </div>
+        </motion.div>
+    )
+}
 
-    useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+function SectionTitle({ icon: Icon, label, color }) {
+    return (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '12px' }}>
+            <Icon size={13} color={color} strokeWidth={2.5} />
+            <span style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '0.65rem', color, letterSpacing: '0.12em', textTransform: 'uppercase' }}>{label}</span>
+        </div>
+    )
+}
 
-    const sendMessage = (text) => {
-        if (!text.trim()) return
-        setMessages(prev => [...prev, { from: 'user', text }])
-        setInputText('')
-        setTimeout(() => {
-            setMessages(prev => [...prev, {
-                from: 'ai',
-                text: '// RESPUESTA: Procesando información. Asegúrate de seguir los parámetros técnicos de la misión.'
-            }])
-        }, 1000)
+export default function Screen4Missions({ onStartMission, onNavigate }) {
+    const [activeTab, setActiveTab] = useState(0)
+    const [centerCard, setCenterCard] = useState(0)
+    const [selectedMission, setSelectedMission] = useState(null)
+    const [catFilter, setCatFilter] = useState('Todos')
+    const [search, setSearch] = useState('')
+    const [aiActive, setAiActive] = useState(false)
+    const [viewMode, setViewMode] = useState('grid')
+
+    // ESTADO PARA EL REPRODUCTOR ESTILO COURSERA/UDEMY
+    const [activeCourse, setActiveCourse] = useState(null)
+    const [currentStep, setCurrentStep] = useState({ modIndex: 0, stepIndex: 0 })
+
+    // ── LÓGICA DE DATOS REALES ──────────────────────────
+    const [dbMissions, setDbMissions] = useState([])
+    const [loading, setLoading] = useState(true)
+
+    useEffect(() => {
+        const fetchMissions = async () => {
+            try {
+                // El interceptor de api.js maneja el Token automáticamente
+                const response = await api.get('/api/v1/simulaciones')
+
+                // Formateamos los datos que vienen del backend para que encajen en tu diseño
+                const formatted = response.data.map(m => {
+                    let themeColor = m.color;
+                    let themeGlow = `${m.color}44`;
+
+                    if (m.color === '#00E5FF') {
+                        themeColor = 'var(--accent)';
+                        themeGlow = 'var(--accent-glow)';
+                    } else if (m.color === '#FF4500') {
+                        themeColor = 'var(--primary)';
+                        themeGlow = 'var(--primary-glow)';
+                    } else if (m.color === '#FFA726') {
+                        themeColor = 'var(--gold)';
+                        themeGlow = 'var(--primary-glow)';
+                    }
+
+                    return {
+                        ...m,
+                        color: themeColor,
+                        Icon: ICON_MAP[m.category] || Target,
+                        categoryIcon: ICON_MAP[m.category] || Target,
+                        glow: themeGlow,
+                        unlocked: true, 
+                        requiredLevel: 1,
+                        // Añadiendo estructura obligatoria de pasos para el player
+                        modules: m.modules?.length ? m.modules.map(mod => ({
+                            ...mod,
+                            steps: mod.steps || [
+                                { type: 'video', title: 'Introducción al tema' },
+                                { type: 'lectura', title: 'Material de estudio' },
+                                { type: 'tarea', title: 'Actividad práctica' }
+                            ]
+                        })) : [
+                            {
+                                title: 'Fase 1: Contextualización', duration: '30m', steps: [
+                                    { type: 'video', title: 'Video introductorio' },
+                                    { type: 'lectura', title: 'Caso de estudio' }
+                                ]
+                            },
+                            {
+                                title: 'Fase 2: Ejecución', duration: '1h', steps: [
+                                    { type: 'tarea', title: 'Proyecto a realizar' }
+                                ]
+                            }
+                        ],
+                        skills: m.skills || ['Habilidad General'],
+                        xp: m.xp || '+100 XP',
+                        badge: m.badge || 'Insignia Aurum'
+                    }
+                })
+
+                setDbMissions(formatted)
+            } catch (err) {
+                console.error("Error cargando misiones del campus:", err)
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchMissions()
+    }, [])
+
+    const handleCardClick = (mission, idx) => {
+        setCenterCard(idx)
+        if (mission.unlocked) setSelectedMission(mission)
     }
 
-    const handleFiles = (files) => {
-        const arr = Array.from(files).map(f => ({
-            name: f.name,
-            size: (f.size / 1024).toFixed(1) + ' KB',
-            type: f.type,
-            id: Date.now() + Math.random(),
-        }))
-        setUploadedFiles(prev => [...prev, ...arr])
+    const handleCatalogInteract = () => {
+        setAiActive(true)
+        setTimeout(() => setAiActive(false), 3000)
     }
 
-    const handleDrop = (e) => {
-        e.preventDefault()
-        setIsDragging(false)
-        handleFiles(e.dataTransfer.files)
+    // Abre el reproductor en lugar de ir directo al workspace
+    const handleStartCourse = (mission) => {
+        setActiveCourse(mission)
+        setCurrentStep({ modIndex: 0, stepIndex: 0 })
+        setSelectedMission(null)
     }
 
-    const removeFile = (id) => setUploadedFiles(prev => prev.filter(f => f.id !== id))
-
-    const getFileIcon = (type) => {
-        if (type?.includes('pdf')) return { color: 'var(--primary)', ext: 'PDF' }
-        if (type?.includes('word') || type?.includes('document')) return { color: 'var(--accent)', ext: 'DOC' }
-        if (type?.includes('sheet') || type?.includes('excel')) return { color: 'var(--primary)', ext: 'XLS' } // Mapping green to primary (theme 3)
-        if (type?.includes('image')) return { color: 'var(--gold)', ext: 'IMG' }
-        return { color: 'var(--text-muted)', ext: 'FILE' }
-    }
+    const catalogMissions = dbMissions.filter(m => {
+        const matchCat = catFilter === 'Todos' || m.category === catFilter
+        const matchSearch = !search || m.title.toLowerCase().includes(search.toLowerCase()) || m.subtitle.toLowerCase().includes(search.toLowerCase())
+        return matchCat && matchSearch
+    })
 
     return (
-        <div style={{ height: '100vh', display: 'flex', background: 'var(--bg)', overflow: 'hidden' }}>
+        <div style={{
+            minHeight: '100vh', background: 'var(--bg)',
+            padding: '28px 24px 100px 24px', position: 'relative',
+        }}>
+            {/* Header */}
+            <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+                <span style={{ fontSize: '0.65rem', fontFamily: 'Inter', color: 'var(--primary)', letterSpacing: '0.18em', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>// Tablón de operaciones</span>
+                <h1 style={{ fontSize: '1.8rem', fontFamily: 'Inter', fontWeight: 900, color: 'var(--text-bright)' }}>MISIONES ACTIVAS</h1>
+            </div>
 
-            {/* ── LEFT: EDITOR + UPLOADS */}
-            <div style={{
-                flex: '0 0 60%', background: 'var(--bg2)',
-                display: 'flex', flexDirection: 'column',
-                borderRight: '1px solid var(--border)', position: 'relative'
-            }}>
-                {/* Tab bar */}
-                <div style={{
-                    padding: '0 28px', borderBottom: '1px solid var(--border)',
-                    background: 'var(--bg2)',
-                    display: 'flex', alignItems: 'center', gap: '0'
-                }}>
-                    {/* Window dots */}
-                    <div style={{ display: 'flex', gap: '6px', marginRight: '20px' }}>
-                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--primary)', boxShadow: '0 0 5px var(--primary)' }} />
-                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--gold)', boxShadow: '0 0 5px var(--gold)' }} />
-                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 5px var(--accent)' }} />
-                    </div>
+            {/* Tabs */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '28px', flexWrap: 'wrap' }}>
+                {TABS.map((tab, i) => (
+                    <motion.button key={i} onClick={() => setActiveTab(i)}
+                        whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                        style={{ padding: '8px 18px', borderRadius: '8px', background: activeTab === i ? 'var(--primary)' : 'var(--card)', color: activeTab === i ? '#fff' : 'var(--text-muted)', fontFamily: 'Inter', fontWeight: 600, fontSize: '0.65rem', cursor: 'pointer', letterSpacing: '0.07em', textTransform: 'uppercase', border: activeTab === i ? 'none' : '1px solid var(--border)', boxShadow: activeTab === i ? '0 4px 16px var(--primary-glow)' : 'none', transition: 'all 0.25s ease', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        {i === 2 && <Brain size={12} strokeWidth={2.5} />}{tab}
+                    </motion.button>
+                ))}
+            </div>
 
-                    {/* Tabs */}
-                    {[
-                        { key: 'editor', label: 'REDACCIÓN', icon: FileText },
-                        { key: 'uploads', label: 'DOCUMENTOS', icon: Paperclip, badge: uploadedFiles.length || null },
-                    ].map(tab => {
-                        const Icon = tab.icon
-                        const isActive = activeTab === tab.key
-                        return (
-                            <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-                                style={{
-                                    display: 'flex', alignItems: 'center', gap: '7px',
-                                    padding: '14px 18px', borderRadius: '0', border: 'none', cursor: 'pointer',
-                                    background: 'transparent',
-                                    color: isActive ? 'var(--text-bright)' : 'var(--text-muted)',
-                                    borderBottom: isActive ? '2px solid var(--primary)' : '2px solid transparent',
-                                    fontFamily: 'Inter', fontWeight: 600, fontSize: '0.7rem',
-                                    letterSpacing: '0.06em', textTransform: 'uppercase',
-                                    transition: 'all 0.2s', whiteSpace: 'nowrap',
-                                    position: 'relative',
-                                }}
-                            >
-                                <Icon size={13} strokeWidth={2.2} />
-                                {tab.label}
-                                {tab.badge ? (
-                                    <span style={{
-                                        background: 'var(--primary)', color: '#fff',
-                                        borderRadius: '9999px', minWidth: '16px', height: '16px',
-                                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                        fontSize: '0.6rem', fontWeight: 700, padding: '0 4px',
-                                    }}>{tab.badge}</span>
-                                ) : null}
-                            </button>
-                        )
-                    })}
+            <AnimatePresence mode="wait">
+                {/* CAROUSEL DINÁMICO */}
+                {activeTab < 2 && (
+                    <motion.div key="missions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', padding: '10px 0 40px', flexWrap: 'wrap' }}>
+                            {loading ? (
+                                <p style={{ color: '#444', fontFamily: 'monospace' }}>ESCANEANDO RED DE SIMULACIONES...</p>
+                            ) : dbMissions.length > 0 ? (
+                                dbMissions.slice(0, 3).map((mission, idx) => {
+                                    const isCenter = idx === centerCard
+                                    return (
+                                        <motion.div key={mission.id} onClick={() => handleCardClick(mission, idx)}
+                                            animate={{ scale: isCenter ? 1.05 : 0.92, y: isCenter ? -8 : 0, opacity: isCenter ? 1 : 0.65 }}
+                                            whileHover={{ scale: isCenter ? 1.07 : 0.96 }}
+                                            transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+                                            style={{ width: '300px', flexShrink: 0, background: 'var(--card)', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', border: `1px solid ${isCenter ? mission.color : 'var(--border)'}`, borderTop: `2px solid ${mission.color}`, boxShadow: isCenter ? `0 0 24px ${mission.glow}, 0 20px 48px rgba(0,0,0,0.6)` : '0 8px 24px rgba(0,0,0,0.5)' }}>
+                                            <div style={{ height: '130px', background: `linear-gradient(135deg, var(--bg2) 0%, var(--bg) 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px', position: 'relative', borderBottom: `1px solid var(--border)` }}>
+                                                <div style={{ position: 'absolute', width: '90px', height: '90px', borderRadius: '50%', background: `radial-gradient(circle, ${mission.glow} 0%, transparent 70%)`, pointerEvents: 'none' }} />
+                                                <div style={{ width: '52px', height: '52px', borderRadius: '14px', background: 'var(--bg2)', border: `1.5px solid var(--border)`, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 1 }}>
+                                                    <mission.Icon size={26} color={mission.color} strokeWidth={1.8} />
+                                                </div>
+                                            </div>
+                                            <div style={{ padding: '16px' }}>
+                                                <h3 style={{ fontSize: '0.8rem', marginBottom: '5px', lineHeight: 1.35, fontFamily: 'Inter', fontWeight: 700, color: isCenter ? mission.color : 'var(--text-bright)' }}>{mission.title}</h3>
+                                                <p style={{ color: 'var(--text-muted)', fontSize: '0.77rem', marginBottom: '12px', lineHeight: 1.5 }}>{mission.subtitle}</p>
+                                                <div style={{ display: 'flex', gap: '6px', marginBottom: '14px', flexWrap: 'wrap' }}>
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'var(--accent-glow)', border: '1px solid var(--border-accent)', borderRadius: '5px', padding: '3px 9px', fontFamily: 'Inter', fontSize: '0.63rem', fontWeight: 700, color: 'var(--accent)' }}><Zap size={10} strokeWidth={2.5} /> {mission.xp}</span>
+                                                </div>
+                                                <motion.button style={{ width: '100%', padding: '11px', borderRadius: '8px', background: isCenter ? 'var(--primary)' : 'var(--card)', color: isCenter ? '#fff' : 'var(--text-muted)', border: isCenter ? 'none' : '1px solid var(--border)', fontFamily: 'Inter', fontWeight: 700, fontSize: '0.7rem', cursor: 'pointer', textTransform: 'uppercase' }}
+                                                    whileHover={isCenter ? { background: 'var(--primary-dim)' } : {}} whileTap={{ scale: 0.97 }}
+                                                    onClick={e => { e.stopPropagation(); if (isCenter) setSelectedMission(mission) }}>
+                                                    {isCenter ? 'VER DETALLES' : 'SELECCIONAR'}
+                                                </motion.button>
+                                            </div>
+                                        </motion.div>
+                                    )
+                                })
+                            ) : (
+                                <p style={{ color: '#555' }}>No hay misiones disponibles actualmente.</p>
+                            )}
+                        </div>
+                    </motion.div>
+                )}
 
-                    <span className="neon-chip neon-chip-cyan" style={{ marginLeft: 'auto' }}>MODO EDICIÓN</span>
-                </div>
+                {/* CATÁLOGO DINÁMICO */}
+                {activeTab === 2 && (
+                    <motion.div key="catalog" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '18px', flexWrap: 'wrap' }}>
+                            <AIBadge active={aiActive} />
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '8px', padding: '7px 13px', flex: 1, maxWidth: '600px' }}>
+                                <Search size={13} color="var(--text-muted)" />
+                                <input value={search} onChange={e => { setSearch(e.target.value); handleCatalogInteract() }} placeholder="Buscar en el catálogo..." style={{ background: 'transparent', border: 'none', outline: 'none', fontFamily: 'Inter', fontSize: '0.78rem', color: 'var(--text-bright)', flex: 1 }} />
+                            </div>
+                        </div>
 
-                {/* EDITOR TAB */}
-                {activeTab === 'editor' && (
-                    <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-                        {/* Line numbers */}
-                        <div style={{
-                            width: '48px', background: 'var(--bg)', borderRight: '1px solid var(--border)',
-                            display: 'flex', flexDirection: 'column', alignItems: 'flex-end',
-                            padding: '28px 8px', fontFamily: 'monospace',
-                            fontSize: '0.72rem', lineHeight: '1.8', userSelect: 'none', flexShrink: 0, overflow: 'hidden'
-                        }}>
-                            {Array.from({ length: 30 }, (_, i) => (
-                                <div key={i} style={{ color: i % 5 === 0 ? 'var(--primary)' : 'var(--border)', opacity: i % 5 === 0 ? 0.8 : 0.5 }}>
-                                    {String(i + 1).padStart(2, '0')}
-                                </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '14px' }}>
+                            {catalogMissions.map(m => (
+                                <CatalogCard key={m.id} mission={m} onSelect={ms => { setSelectedMission(ms); handleCatalogInteract() }} />
                             ))}
                         </div>
-                        {/* Textarea */}
-                        <textarea value={contractText} onChange={e => setContractText(e.target.value)}
-                            style={{
-                                flex: 1, padding: '28px 22px', border: 'none', outline: 'none',
-                                fontFamily: 'monospace', fontSize: '0.85rem',
-                                lineHeight: '1.8', color: 'var(--accent)', resize: 'none',
-                                background: 'transparent', letterSpacing: '0.02em', caretColor: 'var(--primary)',
-                            }}
-                        />
-                    </div>
+                    </motion.div>
                 )}
+            </AnimatePresence>
 
-                {/* UPLOADS TAB */}
-                {activeTab === 'uploads' && (
-                    <div style={{ flex: 1, padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* DETALLE MODAL */}
+            <AnimatePresence>
+                {selectedMission && (
+                    <>
+                        <motion.div key="backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMission(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(6px)', zIndex: 100 }} />
+                        <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 101, pointerEvents: 'none' }}>
+                            <motion.div initial={{ scale: 0.88, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.88, opacity: 0, y: 20 }}
+                                style={{ width: 'min(720px, 94vw)', maxHeight: '86vh', background: 'var(--bg2)', border: `1px solid var(--border)`, borderTop: `2px solid ${selectedMission.color}`, borderRadius: '16px', display: 'flex', flexDirection: 'column', overflow: 'hidden', pointerEvents: 'all' }}>
 
-                        {/* Drop zone */}
-                        <motion.div
-                            onDragOver={e => { e.preventDefault(); setIsDragging(true) }}
-                            onDragLeave={() => setIsDragging(false)}
-                            onDrop={handleDrop}
-                            onClick={() => fileInputRef.current?.click()}
-                            animate={{ borderColor: isDragging ? 'var(--primary)' : 'var(--border)', background: isDragging ? 'var(--primary-glow)' : 'var(--accent-glow)' }}
-                            style={{
-                                border: '2px dashed var(--border)', borderRadius: '12px',
-                                padding: '40px 24px', cursor: 'pointer',
-                                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                gap: '12px', transition: 'all 0.2s',
-                                position: 'relative', overflow: 'hidden',
-                            }}
-                        >
-                            <div style={{
-                                width: '56px', height: '56px', borderRadius: '14px',
-                                background: 'var(--primary-glow)', border: '1.5px solid var(--border)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            }}>
-                                <Upload size={26} color="var(--primary)" strokeWidth={1.8} />
-                            </div>
-                            <div style={{ textAlign: 'center' }}>
-                                <p style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-bright)', marginBottom: '4px' }}>
-                                    Sube tus archivos aquí
-                                </p>
-                                <p style={{ fontFamily: 'Inter', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                                    Formatos aceptados: PDF, DOCX, XLSX, IMG
-                                </p>
-                            </div>
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                multiple
-                                accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png"
-                                style={{ display: 'none' }}
-                                onChange={e => handleFiles(e.target.files)}
-                            />
-                        </motion.div>
+                                <div style={{ padding: '20px 26px 16px', borderBottom: `1px solid var(--border)`, background: 'var(--card)' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '13px' }}>
+                                            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: 'var(--bg)', border: `1.5px solid var(--border)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <selectedMission.Icon size={24} color={selectedMission.color} />
+                                            </div>
+                                            <div>
+                                                <span style={{ fontSize: '0.6rem', color: selectedMission.color, fontWeight: 700 }}>{selectedMission.category?.toUpperCase()}</span>
+                                                <h2 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-bright)' }}>{selectedMission.title}</h2>
+                                            </div>
+                                        </div>
+                                        <button onClick={() => setSelectedMission(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={20} /></button>
+                                    </div>
+                                </div>
 
-                        {/* Uploaded file list */}
-                        {uploadedFiles.length > 0 && (
-                            <div>
-                                <p style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: '0.7rem', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '10px' }}>
-                                    ARCHIVOS CARGADOS — {uploadedFiles.length}
-                                </p>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                    {uploadedFiles.map(file => {
-                                        const { color, ext } = getFileIcon(file.type)
-                                        return (
-                                            <motion.div key={file.id}
-                                                initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
-                                                style={{
-                                                    display: 'flex', alignItems: 'center', gap: '12px',
-                                                    background: 'var(--card)', border: '1px solid var(--border)',
-                                                    borderLeft: `3px solid ${color}`,
-                                                    borderRadius: '8px', padding: '10px 14px',
-                                                }}
-                                            >
-                                                <div style={{
-                                                    width: '34px', height: '34px', borderRadius: '7px', flexShrink: 0,
-                                                    background: `${color}14`, border: `1px solid ${color}33`,
-                                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                }}>
-                                                    <FileText size={16} color={color} strokeWidth={2} />
+                                <div style={{ overflowY: 'auto', flex: 1, padding: '22px 26px' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '22px' }}>
+                                        <div>
+                                            <SectionTitle icon={ChevronRight} label="Descripción" color={selectedMission.color} />
+                                            <p style={{ fontSize: '0.82rem', color: 'var(--text)', lineHeight: 1.7 }}>{selectedMission.description}</p>
+
+                                            <div style={{ marginTop: '20px' }}>
+                                                <SectionTitle icon={Star} label="Habilidades" color={selectedMission.color} />
+                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                                    {selectedMission.skills.map(s => <div key={s} style={{ fontSize: '0.7rem', color: selectedMission.color, background: 'var(--bg)', border: '1px solid var(--border)', padding: '4px 10px', borderRadius: '5px' }}>{s}</div>)}
                                                 </div>
-                                                <div style={{ flex: 1, minWidth: 0 }}>
-                                                    <p style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-bright)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                                        {file.name}
-                                                    </p>
-                                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '2px' }}>
-                                                        <span style={{ fontSize: '0.62rem', fontFamily: 'Inter', fontWeight: 700, color, background: 'var(--bg)', border: `1px solid var(--border)`, borderRadius: '4px', padding: '1px 6px' }}>{ext}</span>
-                                                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'Inter' }}>{file.size}</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <SectionTitle icon={Layers} label="Hoja de ruta" color={selectedMission.color} />
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+                                                {selectedMission.modules.map((mod, i) => (
+                                                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '7px', padding: '10px' }}>
+                                                        <span style={{ fontSize: '0.7rem', fontWeight: 700, color: selectedMission.color }}>{i + 1}</span>
+                                                        <p style={{ fontSize: '0.8rem', color: 'var(--text)', flex: 1 }}>{mod.title}</p>
+                                                        <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{mod.duration}</span>
                                                     </div>
-                                                </div>
-                                                <CheckCircle2 size={14} color="var(--primary)" strokeWidth={2.5} style={{ flexShrink: 0 }} />
-                                                <button onClick={() => removeFile(file.id)} style={{
-                                                    background: 'transparent', border: 'none', cursor: 'pointer', padding: '2px',
-                                                    display: 'flex', alignItems: 'center', flexShrink: 0,
-                                                }}>
-                                                    <X size={14} color="var(--text-muted)" strokeWidth={2.5} />
-                                                </button>
-                                            </motion.div>
-                                        )
-                                    })}
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
-                    </div>
+
+                                <div style={{ padding: '16px 26px', background: 'var(--card)', borderTop: `1px solid var(--border)`, display: 'flex', gap: '14px' }}>
+                                    <motion.button style={{ flex: 1, padding: '13px', borderRadius: '9px', background: 'var(--primary)', color: '#fff', border: 'none', fontWeight: 700, cursor: 'pointer', textTransform: 'uppercase' }}
+                                        whileHover={{ background: 'var(--primary-dim)' }} whileTap={{ scale: 0.97 }}
+                                        onClick={() => handleStartCourse(selectedMission)}>
+                                        INICIAR MISIÓN
+                                    </motion.button>
+                                </div>
+                            </motion.div>
+                        </div>
+                    </>
                 )}
+            </AnimatePresence>
 
-                {/* Submit FAB */}
-                <motion.button onClick={onNext}
-                    whileHover={{ scale: 1.08, boxShadow: '0 0 24px var(--primary-glow)' }}
-                    whileTap={{ scale: 0.92 }}
-                    style={{
-                        position: 'absolute', bottom: '24px', right: '24px',
-                        display: 'flex', alignItems: 'center', gap: '8px',
-                        padding: '12px 20px', borderRadius: '10px',
-                        border: 'none', background: 'var(--primary)',
-                        cursor: 'pointer', color: '#fff',
-                        fontFamily: 'Inter', fontWeight: 700, fontSize: '0.78rem',
-                        letterSpacing: '0.06em', textTransform: 'uppercase',
-                        boxShadow: '0 4px 20px var(--primary-glow)',
-                    }}
-                >
-                    <Sparkles size={16} strokeWidth={2.5} />
-                    Enviar tarea
-                </motion.button>
-            </div>
+            {/* REPRODUCTOR DE CURSO (Estilo Coursera/Udemy) */}
+            <AnimatePresence>
+                {activeCourse && (
+                    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
+                        style={{ position: 'fixed', inset: 0, background: 'var(--bg)', zIndex: 200, display: 'flex', flexDirection: 'column' }}>
 
-            {/* ── RIGHT: AI CHAT */}
-            <div style={{ flex: '0 0 40%', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
-                {/* Chat header */}
-                <div style={{
-                    padding: '14px 18px', background: 'var(--bg2)', borderBottom: '1px solid var(--border)',
-                    display: 'flex', alignItems: 'center', gap: '12px',
-                }}>
-                    <div style={{
-                        width: '42px', height: '42px',
-                        background: 'var(--accent-glow)', border: '1px solid var(--border-accent)',
-                        borderRadius: '10px',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
-                    }}>
-                        <Bot size={20} color="var(--accent)" strokeWidth={2.5} />
-                    </div>
-                    <div>
-                        <h4 style={{ fontSize: '0.85rem', fontFamily: 'Inter', fontWeight: 700, color: 'var(--text-bright)', letterSpacing: '0.04em' }}>MENTORA IA</h4>
-                        <p style={{ fontSize: '0.7rem', color: 'var(--accent)', fontFamily: 'Inter' }}>● EN LÍNEA</p>
-                    </div>
-                </div>
-
-                {/* Messages */}
-                <div style={{ flex: 1, overflowY: 'auto', padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {messages.map((msg, i) => (
-                        <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                            style={{ display: 'flex', justifyContent: msg.from === 'user' ? 'flex-end' : 'flex-start', gap: '8px', alignItems: 'flex-end' }}
-                        >
-                            {msg.from === 'ai' && (
-                                <div style={{ width: '26px', height: '26px', flexShrink: 0, border: '1px solid var(--border-accent)', background: 'var(--accent-glow)', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <Bot size={13} color="var(--accent)" />
-                                </div>
-                            )}
-                            <div style={{
-                                maxWidth: '76%',
-                                background: msg.from === 'user' ? 'var(--primary-glow)' : 'var(--card)',
-                                color: msg.from === 'user' ? 'var(--primary)' : 'var(--text)',
-                                border: msg.from === 'user' ? '1px solid var(--border)' : '1px solid var(--border)',
-                                borderLeft: msg.from === 'ai' ? '3px solid var(--accent)' : undefined,
-                                borderRight: msg.from === 'user' ? '3px solid var(--primary)' : undefined,
-                                borderRadius: '8px',
-                                padding: '10px 14px',
-                                fontSize: '0.8rem', lineHeight: '1.6', fontFamily: 'Inter',
-                            }}>
-                                {msg.text}
+                        {/* Navbar de navegación */}
+                        <div style={{ height: '64px', borderBottom: '1px solid var(--border)', background: 'var(--bg2)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                <button onClick={() => setActiveCourse(null)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontFamily: 'Inter', fontWeight: 600, fontSize: '0.8rem' }}>
+                                    <ArrowLeft size={16} /> Volver al catálogo
+                                </button>
+                                <div style={{ width: '1px', height: '24px', background: 'var(--border)' }} />
+                                <h2 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-bright)' }}>{activeCourse.title}</h2>
                             </div>
-                        </motion.div>
-                    ))}
-                    <div ref={chatEndRef} />
-                </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'Inter' }}>Progreso de la misión:</span>
+                                <div style={{ width: '120px', height: '6px', background: 'var(--bg)', borderRadius: '3px', overflow: 'hidden' }}>
+                                    {/* Barra de progreso visual orientativa */}
+                                    <div style={{ width: `${Math.max(10, ((currentStep.modIndex + 1) / activeCourse.modules.length) * 100)}%`, height: '100%', background: activeCourse.color, transition: 'width 0.4s ease' }} />
+                                </div>
+                            </div>
+                        </div>
 
-                {/* Quick pills */}
-                <div style={{ padding: '8px 14px 4px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {QUICK_PILLS.map((pill, i) => {
-                        const Icon = pill.icon
-                        return (
-                            <motion.button key={i} onClick={() => sendMessage(pill.label)}
-                                whileHover={{ borderColor: 'var(--accent)', color: 'var(--accent)' }} whileTap={{ scale: 0.95 }}
-                                style={{
-                                    display: 'flex', alignItems: 'center', gap: '5px',
-                                    padding: '5px 12px', borderRadius: '6px',
-                                    border: '1px solid var(--border)', background: 'transparent',
-                                    fontSize: '0.72rem', fontFamily: 'Inter', color: 'var(--text-muted)',
-                                    cursor: 'pointer', transition: 'all 0.2s'
-                                }}
-                            >
-                                <Icon size={11} strokeWidth={2.5} />
-                                {pill.label}
-                            </motion.button>
-                        )
-                    })}
-                </div>
+                        <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+                            {/* Panel Principal */}
+                            <div style={{ flex: 1, background: 'var(--bg)', padding: '32px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+                                {(() => {
+                                    const step = activeCourse.modules[currentStep.modIndex].steps[currentStep.stepIndex];
+                                    return (
+                                        <div style={{ maxWidth: '800px', width: '100%', margin: '0 auto', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                                            <h1 style={{ fontFamily: 'Inter', fontWeight: 800, fontSize: '1.5rem', color: 'var(--text-bright)', marginBottom: '24px' }}>{step.title}</h1>
 
-                {/* Input */}
-                <div style={{ padding: '12px 14px', background: 'var(--bg2)', borderTop: '1px solid var(--border)', display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <input type="text" className="input-field" placeholder="> Escribe tu consulta..."
-                        value={inputText} onChange={e => setInputText(e.target.value)}
-                        onKeyDown={e => e.key === 'Enter' && sendMessage(inputText)}
-                        style={{ flex: 1, background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--border)' }}
-                    />
-                    <motion.button onClick={() => sendMessage(inputText)}
-                        whileHover={{ scale: 1.1, boxShadow: '0 0 14px var(--accent-glow)' }} whileTap={{ scale: 0.9 }}
-                        style={{
-                            width: '42px', height: '42px', borderRadius: '8px',
-                            border: '1px solid var(--border-accent)',
-                            background: 'var(--accent-glow)', cursor: 'pointer',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                        }}
-                    >
-                        <Send size={16} color="var(--accent)" strokeWidth={2.5} />
-                    </motion.button>
-                </div>
-            </div>
+                                            <div style={{ flex: 1, background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px', textAlign: 'center' }}>
+                                                {step.type === 'video' && (
+                                                    <>
+                                                        <MonitorPlay size={64} color={activeCourse.color} strokeWidth={1} style={{ marginBottom: '20px', opacity: 0.8 }} />
+                                                        <h3 style={{ fontFamily: 'Inter', fontSize: '1.1rem', color: 'var(--text-bright)', marginBottom: '8px' }}>Reproductor de Video</h3>
+                                                        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Aquí se visualizará el contenido multimedia y explicaciones de la clase.</p>
+                                                    </>
+                                                )}
+                                                {step.type === 'lectura' && (
+                                                    <>
+                                                        <BookOpen size={64} color={activeCourse.color} strokeWidth={1} style={{ marginBottom: '20px', opacity: 0.8 }} />
+                                                        <h3 style={{ fontFamily: 'Inter', fontSize: '1.1rem', color: 'var(--text-bright)', marginBottom: '8px' }}>Material de Lectura</h3>
+                                                        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', maxWidth: '400px' }}>Lee detenidamente el documento o la bibliografía provista antes de avanzar a la siguiente fase.</p>
+                                                    </>
+                                                )}
+                                                {step.type === 'tarea' && (
+                                                    <>
+                                                        <CheckCircle2 size={64} color="var(--primary)" strokeWidth={1} style={{ marginBottom: '20px', opacity: 0.8 }} />
+                                                        <h3 style={{ fontFamily: 'Inter', fontSize: '1.1rem', color: 'var(--text-bright)', marginBottom: '8px' }}>Misión Práctica</h3>
+                                                        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '24px' }}>Aplica todo lo aprendido. Dirígete a tu espacio de trabajo para cargar la simulación.</p>
+                                                        <motion.button onClick={() => { setActiveCourse(null); onStartMission(activeCourse); }}
+                                                            whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                                                            style={{ padding: '14px 24px', background: 'var(--primary)', color: '#fff', border: 'none', borderRadius: '8px', fontFamily: 'Inter', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', textTransform: 'uppercase', boxShadow: '0 4px 20px var(--primary-glow)' }}>
+                                                            <Sparkles size={16} /> Abrir Workspace de Tareas
+                                                        </motion.button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
+                            </div>
+
+                            {/* Sidebar del Temario */}
+                            <div style={{ width: '340px', background: 'var(--bg2)', borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
+                                <div style={{ padding: '20px', borderBottom: '1px solid var(--border)' }}>
+                                    <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-bright)' }}>Contenido del Curso</h3>
+                                </div>
+                                <div style={{ overflowY: 'auto', flex: 1, padding: '16px' }}>
+                                    {activeCourse.modules.map((mod, mI) => (
+                                        <div key={mI} style={{ marginBottom: '16px' }}>
+                                            <div style={{ padding: '12px 14px', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: '8px 8px 0 0', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: activeCourse.color, textTransform: 'uppercase' }}>Sección {mI + 1}</span>
+                                                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-bright)' }}>{mod.title}</span>
+                                            </div>
+                                            <div style={{ border: '1px solid var(--border)', borderTop: 'none', borderRadius: '0 0 8px 8px', overflow: 'hidden' }}>
+                                                {mod.steps.map((step, sI) => {
+                                                    const isActive = currentStep.modIndex === mI && currentStep.stepIndex === sI;
+                                                    const StepIcon = step.type === 'video' ? PlayCircle : step.type === 'lectura' ? BookOpen : CheckCircle2;
+                                                    return (
+                                                        <div key={sI} onClick={() => setCurrentStep({ modIndex: mI, stepIndex: sI })}
+                                                            style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: '12px', background: isActive ? 'var(--primary-glow)' : 'var(--bg)', borderBottom: '1px solid var(--border)', cursor: 'pointer', transition: 'all 0.2s' }}>
+                                                            <StepIcon size={14} color={isActive ? 'var(--primary)' : 'var(--text-muted)'} />
+                                                            <span style={{ fontSize: '0.75rem', fontFamily: 'Inter', color: isActive ? 'var(--primary)' : 'var(--text)', fontWeight: isActive ? 600 : 400 }}>{step.title}</span>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     )
 }
